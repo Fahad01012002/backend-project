@@ -8,12 +8,13 @@ app.use(express.json());
 connectDB();
 
 // All Routes
+// server.js
 app.use('/api/auth', require('./routes/authRoutes'));
 app.use('/api/products', require('./routes/productRoutes'));
 app.use('/api/cart', require('./routes/cartRoutes'));
 app.use('/api/orders', require('./routes/orderRoutes'));
 app.use('/api/wishlist', require('./routes/wishlistRoutes'));
-app.use('/api/messages', require('./routes/messageRoutes'));
+app.use('/api/messages', require('./routes/messageRoutes')); // Spelling check koro!
 
 // Error Handler
 app.use((err, req, res, next) => {
