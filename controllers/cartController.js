@@ -1,25 +1,31 @@
 const Cart = require('../models/Cart');
 
-// User-er jonno: Cart-e product add kora
 exports.addToCart = async (req, res) => {
-    const { productId } = req.body;
-    let cart = await Cart.findOne({ user: req.user.id });
+    try {
+        const { productId, quantity = 1 } = req.body;
+        let cart = await Cart.findOne({ user: req.user.id });
 
-    if (!cart) {
-        cart = await Cart.create({ user: req.user.id, products: [productId] });
-    } else {
-        cart.products.push(productId);
-        await cart.save();
+        if (!cart) {
+            cart = await Cart.create({ user: req.user.id, products: [{ productId, quantity }] });
+        } else {
+            const productIndex = cart.products.findIndex(p => p.productId.toString() === productId);
+            if (productIndex > -1) {
+                cart.products[productIndex].quantity += quantity;
+            } else {
+                cart.products.push({ productId, quantity });
+            }
+            await cart.save();
+        }
+        res.json({ msg: "Product added to cart", cart });
+    } catch (err) {
+        res.status(500).json({ msg: err.message });
     }
-    res.json({ msg: "Product added to cart", cart });
 };
 
 exports.getUserCart = async (req, res) => {
     try {
-        const cart = await Cart.findOne({ user: req.user.id }).populate('products');
-        if (!cart) {
-            return res.status(404).json({ msg: "Your cart is empty" });
-        }
+        const cart = await Cart.findOne({ user: req.user.id }).populate('products.productId');
+        if (!cart) return res.status(404).json({ msg: "Cart is empty" });
         res.json(cart);
     } catch (err) {
         res.status(500).json({ msg: err.message });
@@ -27,6 +33,6 @@ exports.getUserCart = async (req, res) => {
 };
 
 exports.getAllCarts = async (req, res) => {
-    const carts = await Cart.find().populate('user', 'username').populate('products');
+    const carts = await Cart.find().populate('user', 'username').populate('products.productId');
     res.json(carts);
 };

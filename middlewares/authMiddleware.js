@@ -16,4 +16,5 @@ const protect = async (req, res, next) => {
         res.status(401).json({ msg: "No token" });
     }
 };
+
 module.exports = { protect };
